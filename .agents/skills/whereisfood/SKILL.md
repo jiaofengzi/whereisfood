@@ -1,7 +1,8 @@
 ---
 name: whereisfood
 description: >-
-  Use this skill when the user wants nearby high-rated restaurant recommendations
+  Use this skill when the user asks to install, initialize, or configure WhereIsFood,
+  or wants nearby high-rated restaurant recommendations
   based on location, dining preferences, and travel time (walking, cycling,
   driving, or public transit), combining Amap real-time routing & HD food photos,
   Dianping ratings via OpenCLI, and Xiaohongshu 点点 AI summaries rendered as
@@ -14,36 +15,44 @@ description: >-
 
 ---
 
-## 执行流程
+## 安装与首次初始化（必须在首次寻店前完成）
 
-### 第 1 步：检查最优运行环境（缺项先引导配置，不做残缺降级）
+当用户说「安装并初始化 WhereIsFood」「安装这个 Skill」「配置美食推荐」时，**执行完整安装和初始化，而不是只复制文件或解释怎么做**。这是独立任务，不需要用户先提出一个寻店请求。
 
-运行环境自检（首次运行会自动静默初始化 `~/.whereisfood/venv`、同步包、安装 `@jackwener/opencli` 并打好点点 `ask.js` 与大众点评实物图 `shop.js` 补丁）：
+### 第 1 步：安装 Skill，并检查运行环境
 
-```bash
-python3 <skill_dir>/scripts/find_food.py doctor
-```
+1. 识别当前 Agent 与它实际使用的 Skill 安装位置。若仓库尚未取得，先克隆官方仓库：
+   `https://github.com/jiaofengzi/whereisfood`。已安装时检查是否为当前版本；仅在需要安装或更新时覆盖，并保留已有用户画像和配置。
+2. 在仓库根目录运行适合当前 Agent 的安装目标，例如 `bash install.sh antigravity`、`bash install.sh claude` 或 `bash install.sh hermes`。其他 Agent 使用其支持的安装方式或将实际 Skill 目录作为安装目标，不要猜测路径，也不要默认安装到所有 Agent。
+3. 使用已安装 Skill 的入口运行环境自检：
 
-如果返回 `status: "needs_setup"`，查看 `missing` 字段：
-- 缺少 **高德 Web 服务 Key**、**OpenCLI 浏览器扩展连接**、或后续执行时提示 **大众点评/小红书未登录** → 立刻阅读 [setup_guide.md](./references/setup_guide.md)，**手把手教用户完成注册、填 Key、装扩展与登录**，直到 `doctor` 关键环境项就绪。
+   ```bash
+   python3 <skill_dir>/scripts/find_food.py doctor
+   ```
 
----
+   首次运行可自动准备隔离 Python 环境、同步本地数据库、尝试安装 `@jackwener/opencli` 并应用兼容补丁。根据 `missing` 逐项处理缺项；高德 Web 服务 Key、OpenCLI 浏览器连接、点评和小红书登录等由 AI 引导完成，详见 [setup_guide.md](./references/setup_guide.md)。不要让用户自己研究命令，不要在公开聊天、提交或日志中暴露 Key 或用户凭据。
 
-### 第 2 步：初始化并维护本地用户画像（优先用 AI 记忆自动填）
+4. 注意：`doctor` 的 Key 配置和 Bridge 状态不能证明 API Key 有效或两个平台已登录。初始化时按配置指南完成最小只读检查，确认高德可返回结果、点评与小红书点点可用；需要用户授权、登录时，明确请用户操作。兼容补丁应按当前 OpenCLI 版本验证，不能只凭补丁标记保证服务可用。
 
-`doctor` 输出中包含本地数据库里的 `profile`（`~/.whereisfood/dianping.db` 的 `user_profile` 表）。
+### 第 2 步：在安装阶段初始化用户画像
 
-- 若 `profile.initialized` 为 `false`：
-  1. **先根据你对用户的已有记忆**，自动填写已知的常驻城市、常驻位置/小区、常用出门交通方式、可接受通勤分钟数、口味/辣度喜好、饮食忌口、常见预算和输出偏好，并写入本地库：
-     ```bash
-     python3 <skill_dir>/scripts/find_food.py profile set \
-       --city "杭州" --location "西湖文化广场" --mode driving --max-duration 15 \
-       --likes "日料,烧鸟,本帮菜" --spicy mild --max-price 150
-     ```
-  2. **只有记忆里确实缺失的关键信息**（例如完全不知道用户常驻位置或常用交通方式），才简短向用户询问并补充保存。
-- 后续对话中，如果用户提到新的长期偏好（如“我不吃香菜”、“平时喜欢骑车出门”、“以后直接给我纯图”），顺手用 `profile set` 更新到本地库。
+`doctor` 输出包含本地 `profile`（默认存放在 `~/.whereisfood/dianping.db`）。先读现有画像，再结合用户明确告知或可使用的已有记忆，填入常驻**城市、位置/商圈、出行方式**这三项必要默认值，以及可接受通勤时长、预算、喜好、辣度、忌口和输出偏好等已知信息。
 
----
+- 缺失必要信息时，合并成一次简短询问；可选偏好未指定就保持未设置，不要编造数值或把示例写入用户画像。用户明确不愿保存常驻位置时尊重其选择，说明每次寻店需要提供位置。
+- 通过 `profile set` 保存，再用 `profile show` 和 `doctor` 核对。以下仅为参数示例，实际值使用用户提供或确认的数据：
+
+  ```bash
+  python3 <skill_dir>/scripts/find_food.py profile set \
+    --city "杭州" --location "西湖文化广场" --mode driving --max-duration 15 \
+    --likes "日料,烧鸟,本帮菜" --spicy mild --max-price 150
+  ```
+
+- **初始化结束条件**：必要环境已就绪，实际连接已验证，画像核心默认值完整（或用户明确选择每次提供位置）。只复制 Skill 文件不算初始化完成；若任何必需环节未确认，说明具体阻碍和下一步，不得声称已完成。
+- 初始化完成后，告知用户可以直接用自然语言找餐厅，无需再执行命令。安装任务不需要顺便生成一次推荐，除非用户同时提出寻店请求。
+
+## 日常寻店流程
+
+已完成初始化时，直接进入第 3 步，只读取已保存画像；用户选择不保存位置时，按本次请求获取位置。遇到登录失效、配置缺失或用户未曾初始化时，先补齐第 1–2 步再继续；不重复询问已有默认值。用户后来提出长期偏好变更时，用 `profile set` 更新对应字段即可。
 
 ### 第 3 步：直接查询并生成结果（默认满血：3 家 + 大众点评实物图优先 + 点点总结）
 

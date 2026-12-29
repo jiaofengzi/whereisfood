@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="interactive">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>界面演示 · 非真实推荐</title>
+<style>
+  :root {
+    --paper: #FBF5E8;
+    --grid: rgba(188, 162, 128, 0.24);
+    --ink: #3B2B22;
+    --ink-2: #6E5849;
+    --ink-3: #9C8575;
+    --coral: #E45D41;
+    --coral-soft: #FFE8E1;
+    --butter: #FFF7D6;
+    --butter-line: #F0D98A;
+    --peach: #FFF0EE;
+    --peach-line: #F6C3BA;
+    --sage: #EEF6EA;
+    --sage-line: #C5DFB8;
+    --marker: #FFE678;
+    --tape-pink: rgba(244, 173, 159, 0.62);
+    --tape-sage: rgba(167, 206, 162, 0.62);
+    --tape-ochre: rgba(242, 203, 125, 0.62);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+  }
+  .hand {
+    font-family: "Bradley Hand", "Snell Roundhand", Georgia, cursive, sans-serif;
+  }
+
+  /* 方格手账本纸张底纹 */
+  .page-shell {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 34px 28px 42px;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    position: relative;
+  }
+
+  /* 顶部手账封面便签头（紧凑无废话） */
+  .journal-header {
+    position: relative;
+    background: #FFFDF8;
+    border: 1.5px solid #E5D4BE;
+    border-radius: 18px;
+    padding: 18px 22px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(130, 99, 68, 0.07);
+  }
+  .header-tape-left {
+    position: absolute;
+    top: -10px;
+    left: 26px;
+    width: 82px;
+    height: 20px;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(244, 169, 148, 0.68),
+      rgba(244, 169, 148, 0.68) 7px,
+      rgba(255, 240, 232, 0.76) 7px,
+      rgba(255, 240, 232, 0.76) 14px
+    );
+    transform: rotate(-3deg);
+  }
+  .header-tape-right {
+    position: absolute;
+    top: -9px;
+    right: 30px;
+    width: 70px;
+    height: 18px;
+    background: var(--tape-sage);
+    transform: rotate(3.5deg);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .date-stamp {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--coral);
+    letter-spacing: 0.02em;
+  }
+  .source-mini {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .journal-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .highlight-mark {
+    background: linear-gradient(180deg, transparent 58%, var(--marker) 58%, var(--marker) 94%, transparent 94%);
+    padding: 0 3px;
+  }
+
+  /* 精简筛选胶囊 */
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+  .chip {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: #FFFDF8;
+    border: 1px solid #DFCBB2;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .chip:first-child {
+    background: var(--ink);
+    color: #FFFDF8;
+    border-color: var(--ink);
+  }
+
+  /* 店铺手账卡（紧凑高效） */
+  .shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .shop-card {
+    position: relative;
+    background: #FFFDF9;
+    border: 1.5px solid #E6D7C3;
+    border-radius: 20px;
+    padding: 20px 20px 18px;
+    box-shadow: 0 8px 22px rgba(120, 92, 62, 0.075);
+  }
+  .card-tape {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.2deg);
+    width: 88px;
+    height: 18px;
+    background: var(--tape-ochre);
+  }
+  .shop-card:nth-child(2) .card-tape {
+    background: var(--tape-sage);
+    transform: translateX(-50%) rotate(1.4deg);
+  }
+  .shop-card:nth-child(3) .card-tape {
+    background: var(--tape-pink);
+    transform: translateX(-50%) rotate(-0.9deg);
+  }
+
+  /* 卡片头部：紧凑两行 */
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #E6D7C3;
+  }
+  .head-left { min-width: 0; }
+  .title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .no-sticker {
+    background: var(--coral);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .shop-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.28;
+  }
+  .meta-line {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 9px;
+  }
+  .travel-chip {
+    color: #26612C;
+    background: var(--sage);
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .rank-tag {
+    color: #A16207;
+    background: var(--butter);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .rating-stamp {
+    flex-shrink: 0;
+    text-align: right;
+    background: #FFF6EC;
+    border: 1.5px dashed #E9967A;
+    border-radius: 10px;
+    padding: 5px 11px;
+  }
+  .rating-big {
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--coral);
+    line-height: 1.1;
+  }
+  .rating-sub {
+    font-size: 10.5px;
+    color: var(--ink-2);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .hours-strip {
+    padding: 7px 0 11px;
+    font-size: 12px;
+    color: var(--ink-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 16px;
+  }
+  .hours-strip strong { color: var(--ink); font-weight: 700; }
+
+  /* 1+2 拍立得相框（去掉无意义底部文字，主图更大更饱满） */
+  .photo-collage {
+    display: grid;
+    grid-template-columns: 1.9fr 1fr;
+    grid-template-rows: 276px;
+    gap: 11px;
+    height: 276px;
+    margin-bottom: 14px;
+    align-items: stretch;
+  }
+  .photo-collage.single {
+    grid-template-columns: 1fr;
+    grid-template-rows: 268px;
+    height: 268px;
+  }
+  .photo-collage.empty { display: none; }
+  .polaroid-main {
+    position: relative;
+    background: #FFFFFF;
+    padding: 6px;
+    border: 1px solid #EAE0D2;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(74, 52, 32, 0.09);
+    transform: rotate(-0.6deg);
+    height: 274px;
+  }
+  .polaroid-main .pic-box {
+    width: 100%;
+    height: 260px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #EFE7DC;
+  }
+  .polaroid-tape {
+    position: absolute;
+    top: -8px;
+    left: 16px;
+    width: 54px;
+    height: 15px;
+    background: var(--tape-pink);
+    transform: rotate(-7deg);
+    z-index: 2;
+  }
+  .polaroid-side {
+    display: grid;
+    grid-template-rows: 132px 132px;
+    gap: 10px;
+    height: 274px;
+  }
+  .polaroid-thumb {
+    background: #FFFFFF;
+    padding: 5px;
+    border: 1px solid #EAE0D2;
+    border-radius: 9px;
+    box-shadow: 0 4px 12px rgba(74, 52, 32, 0.08);
+    height: 132px;
+    overflow: hidden;
+  }
+  .polaroid-thumb:first-child { transform: rotate(0.8deg); }
+  .polaroid-thumb:last-child { transform: rotate(-0.6deg); }
+  .polaroid-thumb .pic-box {
+    width: 100%;
+    height: 120px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #EFE7DC;
+  }
+  .photo-collage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 62%;
+    display: block;
+  }
+
+  /* 紧凑一体化手账口碑卡（必点2列 + 避雷/注意并排，零多余空隙） */
+  .digest-card {
+    background: #FFFBF0;
+    border: 1px solid #EDE0B8;
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .digest-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sec-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #9A4A10;
+  }
+  .diandian-sticker {
+    background: #FFF0F2;
+    color: #BE123C;
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .must-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 16px;
+  }
+  .must-row {
+    font-size: 12.6px;
+    line-height: 1.48;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dish-hl {
+    font-weight: 800;
+    background: linear-gradient(180deg, transparent 60%, #FDE68A 60%);
+    padding: 0 2px;
+  }
+  .dish-sub {
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+
+  .digest-bottom {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed #E5D5A8;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .digest-bottom.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .digest-bottom > div {
+    min-width: 0;
+  }
+  .sub-col-title {
+    font-size: 11.8px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .sub-col-title.avoid { color: #B91C1C; }
+  .sub-col-title.tips { color: #26612C; }
+  .compact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .compact-list li {
+    font-size: 12px;
+    line-height: 1.48;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .compact-list strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* 交互按钮栏（仅 HTML 模式显示） */
+  .action-bar {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #E5D4BE;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .act-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid #DFC9AE;
+    background: #FFFDF8;
+    color: var(--ink);
+  }
+  .act-btn.primary {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: #fff;
+  }
+  .raw-drawer {
+    display: none;
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: #FAF3E6;
+    border: 1px dashed #DFC9AE;
+    border-radius: 12px;
+    font-size: 12.2px;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    line-height: 1.6;
+  }
+  .raw-drawer.open { display: block; }
+
+  html[data-mode="image"] .interactive-only {
+    display: none !important;
+  }
+
+  .journal-footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+</style>
+</head>
+<body>
+<div id="a2ui-root" class="page-shell"></div>
+
+<!-- Standard Google A2UI v1.0 JSONL Payload -->
+<script id="a2ui-stream" type="application/a2ui+jsonl">
+{"version": "1.0", "createSurface": {"surfaceId": "whereisfood_board", "catalog": "whereisfood.a2ui.v1"}}
+{"version": "1.0", "updateDataModel": {"surfaceId": "whereisfood_board", "path": "/", "value": {"meta": {"date": "2026.12.29 周二 · 早餐觅食", "title": "界面演示 · 非真实推荐", "chips": ["📍 示例商圈", "🚗 驾车 ≤ 15分钟", "🔎 烧鸟", "💰 人均 ≤ ¥150", "精选 1 家"], "source_badge": "点评精选库", "generated_at": "2026-12-29 09:38"}, "shops": [{"rank": 1, "id": "demo_1", "name": "炭火小店（虚构示例）", "rating": "4.6", "review_count": 286, "avg_price": 126, "cuisine": "日式烧鸟", "district": "示例商圈", "other_tags": ["炭火烧鸟", "吧台"], "open_hours": "17:00-23:00", "address": "示例地点 · 非真实地址", "travel_icon": "🚗", "travel_label": "驾车约 8 分钟", "travel_distance": "3.5km", "all_travel": {"walking": "步行 40分", "cycling": "骑行 18分", "driving": "驾车 8分", "transit": "公交/地铁 20分"}, "photos": [], "diandian_source_text": "演示数据，非真实点评", "diandian_raw": "#### 必点招牌\n- **京葱鸡腿肉**：炭火香浓，鸡腿肉鲜嫩多汁\n- **烤鸡翅**：外皮焦脆，咸鲜入味\n- **烤饭团**：表面烤得金黄酥香\n#### 注意事项\n- **吧台座位**：座位较少，双人可提前预约", "must_try": [{"name": "京葱鸡腿肉", "desc": "炭火香浓，鸡腿肉鲜嫩多汁"}, {"name": "烤鸡翅", "desc": "外皮焦脆，咸鲜入味"}, {"name": "烤饭团", "desc": "表面烤得金黄酥香"}, {"name": "吧台座位", "desc": "座位较少，双人可提前预约"}], "avoid": [], "tips": [], "dianping_url": "", "nav_url": ""}]}}}
+{"version": "1.0", "updateComponents": {"surfaceId": "whereisfood_board", "components": [{"id": "root", "component": "Column", "style": {"theme": "warm-editorial", "viewport": "mobile"}, "children": ["header", "filter_bar", "shop_list", "footer"]}, {"id": "header", "component": "EditorialHeader", "date": "@path:/meta/date", "title": "@path:/meta/title", "badge": "@path:/meta/source_badge"}, {"id": "filter_bar", "component": "ChipGroup", "items": "@path:/meta/chips"}, {"id": "shop_card_0", "component": "RestaurantCard", "shop": "@path:/shops/0", "children": ["shop_card_0_photos", "shop_card_0_digest", "shop_card_0_actions"]}, {"id": "shop_card_0_photos", "component": "PhotoCollage", "layout": "1+2", "photos": "@path:/shops/0/photos", "alt": "@path:/shops/0/name"}, {"id": "shop_card_0_digest", "component": "DiandianDigest", "sourceText": "@path:/shops/0/diandian_source_text", "mustTry": "@path:/shops/0/must_try", "avoid": "@path:/shops/0/avoid", "tips": "@path:/shops/0/tips", "rawText": "@path:/shops/0/diandian_raw"}, {"id": "shop_card_0_actions", "component": "ActionBar", "interactiveOnly": true, "dianpingUrl": "@path:/shops/0/dianping_url", "navUrl": "@path:/shops/0/nav_url", "hasRawText": "@path:/shops/0/diandian_raw", "cardId": "shop_card_0"}, {"id": "shop_list", "component": "Column", "children": ["shop_card_0"]}, {"id": "footer", "component": "FooterNote", "text": "WhereIsFood · A2UI v1.0 美食指南 · 数据综合自高德实时路况、大众点评与小红书点点", "generatedAt": "@path:/meta/generated_at"}]}}
+</script>
+
+<script>
+// Google A2UI v1.0 Web Renderer — Compact Xiaohongshu Food Journal Theme
+(function() {
+  const rawStream = document.getElementById("a2ui-stream").textContent.trim();
+  const messages = rawStream.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+
+  const state = { surfaceId: null, dataModel: {}, components: new Map() };
+  for (const msg of messages) {
+    if (msg.createSurface) state.surfaceId = msg.createSurface.surfaceId;
+    else if (msg.updateDataModel && (msg.updateDataModel.path || "/") === "/") state.dataModel = msg.updateDataModel.value || {};
+    else if (msg.updateComponents) {
+      for (const comp of (msg.updateComponents.components || [])) state.components.set(comp.id, comp);
+    }
+  }
+
+  function resolve(val) {
+    if (typeof val === "string" && val.startsWith("@path:")) {
+      let cur = state.dataModel;
+      for (const s of val.slice(6).split("/").filter(Boolean)) {
+        if (cur == null) return undefined;
+        cur = cur[s];
+      }
+      return cur;
+    }
+    return val;
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  const registry = {
+    Column(comp) {
+      const cls = comp.id === "shop_list" ? "shop-list" : "";
+      const inner = (comp.children || []).map(renderById).join("");
+      return cls ? `<div class="${cls}">${inner}</div>` : inner;
+    },
+    EditorialHeader(comp) {
+      const fullTitle = String(resolve(comp.title) || "");
+      const parts = fullTitle.split("·");
+      const titleHtml = parts.length > 1
+        ? `${esc(parts[0].trim())} · <span class="highlight-mark">${esc(parts.slice(1).join("·").trim())}</span>`
+        : `<span class="highlight-mark">${esc(fullTitle)}</span>`;
+      return `
+        <header class="journal-header">
+          <div class="header-tape-left"></div>
+          <div class="header-tape-right"></div>
+          <div class="header-top">
+            <span class="date-stamp">${esc(resolve(comp.date))}</span>
+            <span class="source-mini">${esc(resolve(comp.badge))}</span>
+          </div>
+          <h1 class="journal-title">${titleHtml}</h1>
+        </header>`;
+    },
+    ChipGroup(comp) {
+      const items = resolve(comp.items) || [];
+      return `<div class="chip-group">${items.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>`;
+    },
+    RestaurantCard(comp) {
+      const s = resolve(comp.shop) || {};
+      const topBadge = (s.other_tags || []).find(t => t.includes("榜") || t.includes("米其林") || t.includes("黑珍珠")) || "";
+      const childrenHtml = (comp.children || []).map(renderById).join("");
+      return `
+        <article class="shop-card" id="${esc(comp.id)}">
+          <div class="card-tape"></div>
+          <div class="card-head">
+            <div class="head-left">
+              <div class="title-line">
+                <span class="no-sticker">0${esc(s.rank)}</span>
+                <h2 class="shop-name">${esc(s.name)}</h2>
+              </div>
+              <div class="meta-line">
+                <span class="travel-chip">${esc(s.travel_icon)} ${esc(s.travel_label)} · ${esc(s.travel_distance)}</span>
+                <span><strong>人均 ¥${esc(s.avg_price)}</strong></span>
+                <span>·</span>
+                <span>${esc(s.cuisine)}${s.district ? " / " + esc(s.district) : ""}</span>
+                ${topBadge ? `<span class="rank-tag">${esc(topBadge)}</span>` : ""}
+              </div>
+            </div>
+            <div class="rating-stamp">
+              <div class="rating-big">★${esc(s.rating)}</div>
+              <div class="rating-sub">${Number(s.review_count || 0).toLocaleString()} 条点评</div>
+            </div>
+          </div>
+          <div class="hours-strip">
+            <span><strong>营业</strong> ${esc(s.open_hours)}</span>
+            ${s.address ? `<span><strong>地址</strong> ${esc(s.address)}</span>` : ""}
+          </div>
+          ${childrenHtml}
+        </article>`;
+    },
+    PhotoCollage(comp) {
+      const photos = (resolve(comp.photos) || []).filter(Boolean);
+      const alt = esc(resolve(comp.alt) || "美食实拍");
+      if (!photos.length) return `<div class="photo-collage empty"></div>`;
+      if (photos.length === 1) {
+        return `
+          <div class="photo-collage single" data-collage="1">
+            <div class="polaroid-main">
+              <div class="polaroid-tape"></div>
+              <div class="pic-box"><img src="${esc(photos[0])}" alt="${alt}" /></div>
+            </div>
+          </div>`;
+      }
+      const p2 = photos[1];
+      const p3 = photos[2] || photos[0];
+      return `
+        <div class="photo-collage" data-collage="3">
+          <div class="polaroid-main">
+            <div class="polaroid-tape"></div>
+            <div class="pic-box"><img src="${esc(photos[0])}" alt="${alt}" data-slot="main" /></div>
+          </div>
+          <div class="polaroid-side">
+            <div class="polaroid-thumb"><div class="pic-box"><img src="${esc(p2)}" alt="${alt}" data-slot="s1" /></div></div>
+            <div class="polaroid-thumb"><div class="pic-box"><img src="${esc(p3)}" alt="${alt}" data-slot="s2" /></div></div>
+          </div>
+        </div>`;
+    },
+    DiandianDigest(comp) {
+      const must = resolve(comp.mustTry) || [];
+      const avoid = resolve(comp.avoid) || [];
+      const tips = resolve(comp.tips) || [];
+      const src = resolve(comp.sourceText) || "小红书点点总结";
+      const raw = resolve(comp.rawText) || "";
+      const cardId = comp.id.replace(/_digest$/, "");
+
+      const mustHtml = must.map(it =>
+        `<div class="must-row"><span class="dish-hl">${esc(it.name)}</span>${it.desc ? `<span class="dish-sub"> · ${esc(it.desc)}</span>` : ""}</div>`
+      ).join("");
+
+      const renderCompact = (arr, mark) => arr.map(it =>
+        `<li>${mark} <strong>${esc(it.name)}</strong>${it.desc ? `：${esc(it.desc)}` : ""}</li>`
+      ).join("");
+
+      const hasAvoid = avoid.length > 0;
+      const hasTips = tips.length > 0;
+      const btmCls = (hasAvoid && hasTips) ? "digest-bottom" : "digest-bottom single";
+
+      return `
+        <div class="digest-card">
+          <div class="digest-top">
+            <span class="sec-label">✅ 必点招牌</span>
+            <span class="diandian-sticker">小红书点点 · ${esc(src)}</span>
+          </div>
+          ${must.length ? `<div class="must-grid">${mustHtml}</div>` : ""}
+          ${(hasAvoid || hasTips) ? `
+            <div class="${btmCls}">
+              ${hasAvoid ? `<div><div class="sub-col-title avoid">⚠️ 避雷提醒</div><ul class="compact-list">${renderCompact(avoid, "✕")}</ul></div>` : ""}
+              ${hasTips ? `<div><div class="sub-col-title tips">💡 注意事项</div><ul class="compact-list">${renderCompact(tips, "·")}</ul></div>` : ""}
+            </div>` : ""}
+          ${raw ? `<div class="raw-drawer interactive-only" id="${esc(cardId)}_raw">${esc(raw)}</div>` : ""}
+        </div>`;
+    },
+    ActionBar(comp) {
+      const dp = resolve(comp.dianpingUrl) || "";
+      const nav = resolve(comp.navUrl) || "";
+      const hasRaw = Boolean(resolve(comp.hasRawText));
+      const cardId = comp.cardId;
+      return `
+        <div class="action-bar interactive-only">
+          <div class="btn-group">
+            ${nav ? `<a class="act-btn primary" href="${esc(nav)}" target="_blank" rel="noopener">高德一键导航 ↗</a>` : ""}
+            ${dp ? `<a class="act-btn" href="${esc(dp)}" target="_blank" rel="noopener">大众点评主页 ↗</a>` : ""}
+          </div>
+          ${hasRaw ? `<button class="act-btn" type="button" onclick="toggleDrawer('${esc(cardId)}_raw', this)">展开点点全文</button>` : ""}
+        </div>`;
+    },
+    FooterNote(comp) {
+      return `<footer class="journal-footer">WhereIsFood · A2UI v1.0 · ${esc(resolve(comp.generatedAt))}</footer>`;
+    },
+  };
+
+  function renderById(id) {
+    const comp = state.components.get(id);
+    if (!comp) return "";
+    const fn = registry[comp.component];
+    return fn ? fn(comp) : "";
+  }
+
+  window.toggleDrawer = function(id, btn) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const open = el.classList.toggle("open");
+    btn.textContent = open ? "收起点点全文" : "展开点点全文";
+  };
+
+  document.getElementById("a2ui-root").innerHTML = renderById("root");
+
+  // Smart photo framing: keep Amap's primary food dish in the hero slot,
+  // and center-frame square/portrait food photos around the plate area
+  window.addEventListener("load", function() {
+    document.querySelectorAll(".photo-collage img").forEach(im => {
+      const r = (im.naturalWidth && im.naturalHeight) ? (im.naturalWidth / im.naturalHeight) : 1;
+      im.style.objectPosition = r <= 1.05 ? "center 68%" : "center 52%";
+    });
+  });
+})();
+</script>
+</body>
+</html>

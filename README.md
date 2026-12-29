@@ -12,40 +12,62 @@
    - **OpenCLI 小红书点点 AI**（内置 `ask.js` 自动兼容补丁）：自动聚合 30～80 篇站内真实笔记，提炼单行精炼的「必点招牌」「避雷提醒」「注意事项」。
 2. **本地用户画像数据库（SQLite）**
    - `~/.whereisfood/dianping.db` 自动保存用户常驻位置、默认交通方式、可接受通勤时间、口味/忌口、预算与输出偏好；
-   - Skill 初始化时由 AI 优先根据记忆自动填写，缺失项再向用户确认。
+   - 安装时由 AI 完成首次初始化，优先复用已知偏好，缺失项再向用户确认。
 3. **Google A2UI v1.0 一源双态输出**
    - 默认产出 **紧凑小红书手账风**（`--theme journal`，另可选日系杂志风 `--theme editorial`）：
      - **2x 高清纯图 PNG**（手机竖版 780px，1+2 拍立得居中实拍图，单行不换行、两列像素对齐，适合直接发微信）；
      - **自包含可交互 HTML**（内置零依赖 A2UI Web Renderer，支持高德一键导航、大众点评主页跳转、展开点点原文）；
      - **标准 A2UI JSONL**（可对接任意支持 A2UI 协议的客户端）。
 4. **一键安装 & 自动环境同步**
-   - 安装 Skill 后首次运行自动初始化 `~/.whereisfood/venv`、同步数据库、安装 `@jackwener/opencli` 并打好点点补丁。
+   - 安装 Skill 时自动准备 `~/.whereisfood/venv`、同步数据库、安装 `@jackwener/opencli` 并打好点点补丁。
 
 ## 快速开始
 
-### 1. 一键安装 Skill（自动同步环境）
+### 1. 安装前准备
 
-```bash
-# 安装到 Antigravity 全局 Skills (~/.gemini/config/skills/whereisfood)
-bash install.sh antigravity
+- **高德地图 Web 服务 Key**：在[高德开放平台](https://lbs.amap.com/)注册并创建 Web 服务 Key，用于附近搜店与路线规划。
+- **OpenCLI 浏览器扩展**：用于连接浏览器并读取大众点评、小红书。未安装时，AI 会引导你配置。[OpenCLI](https://github.com/jackwener/opencli)
+- **大众点评和小红书账号**：在 OpenCLI 连接的浏览器中登录，并确认小红书点点可以正常使用。
 
-# 或同时安装到 Antigravity 与 Claude Code
-bash install.sh all
+Python、Git、Node.js/npm 等运行环境由 AI 根据你的 Agent 环境检查；导出 PNG 需要可用的 Chrome / Chromium。
+
+### 2. 安装并初始化
+
+在支持 Agent Skill 的 AI 助手中，把下面这句话发给它：
+
+```text
+帮我安装并初始化 WhereIsFood：https://github.com/jiaofengzi/whereisfood
+请根据我的 Agent 环境安装 Skill，检查数据源连接、完成个人偏好设置，确认可用后告诉我。
 ```
 
-### 2. 环境体检与用户画像
+支持 Antigravity、Claude Code、Hermes 等环境。AI 会按当前 Agent 的安装方式放置 Skill，准备运行依赖，检查高德、OpenCLI 和两个平台的登录状态，并根据已知信息设置你的常用位置、出行方式、可接受通勤时间、口味、忌口和预算。缺失的必要信息会一次性向你确认。
 
-```bash
-# 检查高德 Key、OpenCLI 浏览器桥接、点点补丁与用户画像状态
-python3 .agents/skills/whereisfood/scripts/find_food.py doctor
+需要你授权、登录或填写 Key 时，按 AI 的提示操作即可。**安装和初始化完成后，第一次找吃的就可以直接搜索**，无需再次配置；后续也可以用一句话更新偏好。
 
-# 初始化/更新个人画像（之后寻店无需重复输入位置和出行方式）
-python3 .agents/skills/whereisfood/scripts/find_food.py profile set \
-  --city "杭州" --location "西湖文化广场" --mode driving --max-duration 15
-```
+### 3. 开始使用
 
-### 3. 一句话寻店（默认 3 家 + 1+2 实拍图 + 点点总结 + 手账风 PNG/HTML）
+直接对 AI 说：
 
-```bash
-python3 .agents/skills/whereisfood/scripts/find_food.py --keyword "烧鸟"
-```
+> 附近有什么好吃的烧鸟？
+
+或者：
+
+> 今晚想吃本帮菜，开车 15 分钟以内，人均不超过 150 元。
+
+默认推荐 3 家符合条件的餐厅，并尽可能提供实拍图、到店时间、价格、招牌菜和避雷提醒。你可以直接保存图片发给朋友，或者打开交互页面导航、查看点评和口碑原文。
+
+[查看推荐结果的交互 HTML 示例](assets/recommendation-demo.html)（下载到本地后用浏览器打开）。这是由项目自身渲染器生成的界面演示，使用虚构店铺与示例数据，并非实时查询结果。
+
+### 4. 你可以做什么
+
+| 你的需求 | 直接对 AI 说 |
+| --- | --- |
+| 换位置 | 「今天在上海静安寺附近找吃的。」 |
+| 限制到店时间 | 「找步行 10 分钟以内的拉面。」 |
+| 控制预算和口味 | 「人均 100 元以下，不吃辣。」 |
+| 按用餐场景挑选 | 「找一家适合朋友聚餐的餐厅。」 |
+| 查看必点与避雷 | 「这几家分别点什么比较好？」 |
+| 切换输出形式 | 「给我一张能发到微信群的图，另外发个能导航的网页。」 |
+| 更新长期偏好 | 「以后默认骑车，最多 20 分钟。」 |
+
+具体参数、检索、排序和渲染均由 AI 处理。无需学习命令行。

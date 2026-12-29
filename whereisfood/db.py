@@ -393,7 +393,7 @@ class RestaurantDB:
                 "updated_at": "",
             }
         return {
-            "initialized": bool(row["default_location"] or row["default_city"] or row["default_travel_mode"]),
+            "initialized": all(bool(str(row[key] or "").strip()) for key in ("default_location", "default_city", "default_travel_mode")),
             "default_location": row["default_location"] or "",
             "default_city": row["default_city"] or "",
             "default_travel_mode": row["default_travel_mode"] or "",

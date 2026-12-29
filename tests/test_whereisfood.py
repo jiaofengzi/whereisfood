@@ -122,6 +122,12 @@ class WhereIsFoodTestSuite(unittest.TestCase):
         self.assertEqual(updated.review_count, old_count + 1)
         self.assertEqual(updated.reviews[0].comment, "红烧肉太香了！")
 
+    def test_profile_initialization_requires_core_defaults(self) -> None:
+        self.assertFalse(self.db.save_profile({"default_city": "杭州"})["initialized"])
+        self.assertFalse(self.db.save_profile({"default_location": "西湖文化广场"})["initialized"])
+        self.assertTrue(self.db.save_profile({"default_travel_mode": "walking"})["initialized"])
+        self.assertFalse(self.db.save_profile({"default_location": " "})["initialized"])
+
     def test_user_profile_persistence(self) -> None:
         empty = self.db.get_profile()
         self.assertFalse(empty["initialized"])

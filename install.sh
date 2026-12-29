@@ -3,7 +3,7 @@ set -euo pipefail
 
 # One-click installer for WhereIsFood Agent Skill
 # Installs the skill into Antigravity (~/.gemini/config/skills/whereisfood)
-# and/or Claude Code (~/.claude/skills/whereisfood), then automatically bootstraps
+# Claude Code (~/.claude/skills/whereisfood), and/or Hermes, then automatically bootstraps
 # the isolated Python runtime and local Dianping-style database.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -43,5 +43,6 @@ esac
 # Automatically bootstrap and sync the environment immediately upon install
 WHEREISFOOD_SOURCE_DIR="${REPO_ROOT}" bash "${SKILL_SRC}/scripts/setup.sh"
 
-echo "[install] 完成！你现在可以直接让 AI 助手推荐附近高分美食，或运行："
-echo "  python3 ${SKILL_SRC}/scripts/find_food.py --location '上海静安寺' --mode walking"
+echo "[install] Skill 文件和基础运行环境已安装。继续由 AI 按 SKILL.md 完成首次初始化。"
+echo "[install] 检查：高德 Key、OpenCLI 连接、平台登录状态和个人画像。"
+echo "  python3 ${SKILL_SRC}/scripts/find_food.py doctor"
