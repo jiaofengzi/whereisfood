@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhereIsFood · AI 附近高分美食点评</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="logo-dot">🍜</span>
+        <div>
+          <h1>WhereIsFood</h1>
+          <p class="subtitle">AI 地理美食点评 · 附近高分筛选 &amp; 到店耗时估算</p>
+        </div>
+      </div>
+      <div class="location-controls">
+        <input id="locationInput" type="text" placeholder="输入地标或坐标（如：上海静安寺 / 北京三里屯）" value="上海静安寺" />
+        <button id="geoBtn" class="btn btn-outline" title="使用浏览器定位">📍 定位</button>
+        <button id="searchBtn" class="btn btn-primary">AI 寻店</button>
+      </div>
+    </div>
+    <div class="container quick-cities">
+      <span>热门商圈：</span>
+      <button class="chip" data-loc="上海静安寺">上海静安寺</button>
+      <button class="chip" data-loc="北京三里屯">北京三里屯</button>
+      <button class="chip" data-loc="北京中关村">北京中关村</button>
+      <button class="chip" data-loc="杭州西湖">杭州西湖</button>
+      <button class="chip" data-loc="成都太古里">成都太古里</button>
+      <button class="chip" data-loc="深圳海岸城">深圳海岸城</button>
+      <button class="chip" data-loc="广州珠江新城">广州珠江新城</button>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <aside class="filters-panel">
+      <h2>筛选条件</h2>
+
+      <div class="filter-group">
+        <label>出行方式（估算到店时间）</label>
+        <div class="mode-tabs" id="modeTabs">
+          <button class="mode-btn active" data-mode="walking">🚶 步行</button>
+          <button class="mode-btn" data-mode="cycling">🚲 骑行</button>
+          <button class="mode-btn" data-mode="driving">🚗 驾车</button>
+          <button class="mode-btn" data-mode="transit">🚇 公交地铁</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="cuisineSelect">菜系</label>
+        <select id="cuisineSelect">
+          <option value="">全部菜系</option>
+          <option value="本帮菜">本帮菜</option>
+          <option value="川菜">川菜</option>
+          <option value="粤菜">粤菜</option>
+          <option value="火锅">火锅</option>
+          <option value="日料">日料</option>
+          <option value="北京菜">北京菜</option>
+          <option value="杭帮菜">杭帮菜</option>
+          <option value="湘菜">湘菜</option>
+          <option value="云南菜">云南菜</option>
+          <option value="面馆">面馆</option>
+          <option value="素食">素食</option>
+          <option value="西北菜">西北菜</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="keywordInput">关键词 / 招牌菜</label>
+        <input id="keywordInput" type="text" placeholder="如：红烧肉、烤鸭、拉面..." />
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="minRating">最低评分</label>
+          <select id="minRating">
+            <option value="0">不限</option>
+            <option value="4.5">4.5★ 及以上</option>
+            <option value="4.7" selected>4.7★ 高分</option>
+            <option value="4.8">4.8★ 必吃级</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="maxPrice">人均预算上限</label>
+          <select id="maxPrice">
+            <option value="">不限</option>
+            <option value="50">¥50 以内</option>
+            <option value="100">¥100 以内</option>
+            <option value="150">¥150 以内</option>
+            <option value="200">¥200 以内</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="spicySelect">辣度偏好</label>
+          <select id="spicySelect">
+            <option value="">不限</option>
+            <option value="none">不辣 / 清淡</option>
+            <option value="mild">微辣</option>
+            <option value="medium">中辣</option>
+            <option value="hot">重辣</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="sceneSelect">用餐场景</label>
+          <select id="sceneSelect">
+            <option value="">不限</option>
+            <option value="solo">一人食</option>
+            <option value="date">约会</option>
+            <option value="group">朋友聚餐</option>
+            <option value="family">家庭聚餐</option>
+            <option value="late_night">深夜夜宵</option>
+            <option value="business">商务宴请</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>饮食要求</label>
+        <div class="checkbox-row">
+          <label><input type="checkbox" name="dietary" value="vegetarian" /> 素食</label>
+          <label><input type="checkbox" name="dietary" value="halal" /> 清真</label>
+          <label><input type="checkbox" name="dietary" value="no_seafood" /> 无海鲜</label>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="radiusSelect">搜索半径</label>
+          <select id="radiusSelect">
+            <option value="1000">1 km</option>
+            <option value="3000" selected>3 km</option>
+            <option value="5000">5 km</option>
+            <option value="10000">10 km</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="maxDuration">最长到店时间</label>
+          <select id="maxDuration">
+            <option value="">不限</option>
+            <option value="10">10 分钟内</option>
+            <option value="20">20 分钟内</option>
+            <option value="30">30 分钟内</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="inline-check">
+          <input type="checkbox" id="useLiveCheck" />
+          联网融合实时地图 POI（高德 / OSM）
+        </label>
+      </div>
+
+      <button id="applyBtn" class="btn btn-primary full-width">应用筛选并重新排序</button>
+    </aside>
+
+    <section class="results-area">
+      <div class="results-toolbar">
+        <div id="statusSummary" class="status-summary">正在加载附近高分餐厅...</div>
+        <div class="sort-box">
+          <label for="sortSelect">排序：</label>
+          <select id="sortSelect">
+            <option value="ai">AI 综合推荐</option>
+            <option value="rating">评分最高</option>
+            <option value="duration">到店最快</option>
+            <option value="distance">距离最近</option>
+            <option value="price_asc">人均从低到高</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="resultsList" class="results-list"></div>
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

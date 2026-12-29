@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whereisfood"
+version = "0.1.1"
+description = "AI + Geo-location Dianping-style restaurant finder, travel-time estimator, and Agent Skill"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+whereisfood = "whereisfood.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["whereisfood*"]
