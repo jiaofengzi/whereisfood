@@ -14,7 +14,7 @@ VERSION="0.1.1"
 
 mkdir -p "${RUNTIME_DIR}"
 
-DEFAULT_REPO_URL="https://github.com/jiaofengzi/whereisfood-public.git"
+DEFAULT_REPO_URL="https://github.com/jiaofengzi/whereisfood.git"
 REPO_URL="${WHEREISFOOD_REPO_URL:-$DEFAULT_REPO_URL}"
 
 # Locate whereisfood source directory (supports workspace install or standalone skill install)
